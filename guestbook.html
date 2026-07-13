@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>우리 반 방명록 📝</title>
+    
+    <!-- Pretendard 고품질 폰트 적용 -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
+    <!-- FontAwesome 아이콘 적용 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* 디자인 시스템 정의 */
+        :root {
+            --font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+            
+            /* 밝은 모드 테마 */
+            --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            --card-bg: rgba(255, 255, 255, 0.75);
+            --card-border: rgba(255, 255, 255, 0.4);
+            --text-primary: #2d3748;
+            --text-secondary: #718096;
+            --accent-color: #667eea;
+            --accent-hover: #764ba2;
+            --input-bg: rgba(255, 255, 255, 0.9);
+            --input-border: #e2e8f0;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+            --shadow-md: 0 8px 32px 0 rgba(31, 38, 135, 0.08);
+            --shadow-hover: 0 12px 40px 0 rgba(31, 38, 135, 0.15);
+            --toast-bg: rgba(45, 55, 72, 0.9);
+        }
+
+        [data-theme="dark"] {
+            /* 어두운 모드 테마 */
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-color: #818cf8;
+            --accent-hover: #a5b4fc;
+            --input-bg: rgba(15, 23, 42, 0.6);
+            --input-border: #334155;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.2);
+            --shadow-md: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            --shadow-hover: 0 12px 40px 0 rgba(0, 0, 0, 0.5);
+            --toast-bg: rgba(248, 250, 252, 0.95);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-family);
+            transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px 20px;
+            color: var(--text-primary);
+            overflow-y: scroll;
+        }
+
+        /* 전체 컨테이너 */
+        .container {
+            width: 100%;
+            max-width: 680px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* 헤더 스타일 */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 5px;
+        }
+
+        .title-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .title-icon {
+            font-size: 2.2rem;
+            animation: wave 2.5s infinite;
+            transform-origin: 70% 70%;
+            display: inline-block;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(to right, var(--accent-color), var(--accent-hover));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        /* 테마 스위치 버튼 */
+        .theme-toggle {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--shadow-sm);
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.08);
+        }
+
+        .theme-toggle:active {
+            transform: scale(0.95);
+        }
+
+        /* 메인 카드 (입력 폼) */
+        .form-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px) saturate(180%);
+            -webkit-backdrop-filter: blur(16px) saturate(180%);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 32px;
+            box-shadow: var(--shadow-md);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 장식용 그라데이션 바 */
+        .form-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #6b8dd6);
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        /* 프로필 아바타 선택기 */
+        .avatar-selector {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 4px;
+            overflow-x: auto;
+            padding: 4px 2px;
+            scrollbar-width: none; /* Firefox */
+        }
+
+        .avatar-selector::-webkit-scrollbar {
+            display: none; /* Chrome, Safari, Opera */
+        }
+
+        .avatar-option {
+            font-size: 1.6rem;
+            width: 46px;
+            height: 46px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            cursor: pointer;
+            background: var(--input-bg);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .avatar-option:hover {
+            transform: scale(1.1) translateY(-2px);
+        }
+
+        .avatar-option.selected {
+            border-color: var(--accent-color);
+            background: rgba(102, 126, 234, 0.15);
+            transform: scale(1.1);
+        }
+
+        /* 입력 인풋 & 텍스트에어리어 스타일 */
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 14px;
+            border: 1px solid var(--input-border);
+            background-color: var(--input-bg);
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-weight: 500;
+            outline: none;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
+
+        input[type="text"]::placeholder, textarea::placeholder {
+            color: var(--text-secondary);
+            opacity: 0.7;
+        }
+
+        input[type="text"]:focus, textarea:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.25);
+        }
+
+        textarea {
+            resize: none;
+            height: 120px;
+            line-height: 1.6;
+        }
+
+        /* 남기기 버튼 */
+        .submit-btn {
+            background: linear-gradient(135deg, var(--accent-color) 0%, var(--accent-hover) 100%);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            padding: 16px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+            opacity: 0.95;
+        }
+
+        .submit-btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 10px rgba(102, 126, 234, 0.3);
+        }
+
+        /* 메시지 목록 구분 정보 */
+        .list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 6px;
+            margin-top: 10px;
+        }
+
+        .list-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .msg-count {
+            background-color: var(--accent-color);
+            color: white;
+            font-size: 0.8rem;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-weight: 700;
+        }
+
+        /* 방명록 목록 카드 그룹 */
+        .message-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .no-message {
+            background: var(--card-bg);
+            border: 1px dashed var(--input-border);
+            border-radius: 20px;
+            padding: 40px 20px;
+            text-align: center;
+            color: var(--text-secondary);
+            font-weight: 500;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .no-message i {
+            font-size: 2.2rem;
+            color: var(--text-secondary);
+            opacity: 0.5;
+        }
+
+        /* 개별 방명록 카드 */
+        .message-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            gap: 16px;
+            position: relative;
+            animation: slideInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .message-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .card-avatar {
+            font-size: 2rem;
+            width: 50px;
+            height: 50px;
+            background: var(--input-bg);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-sm);
+            flex-shrink: 0;
+        }
+
+        .card-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            word-break: break-all;
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-author {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--text-primary);
+        }
+
+        .card-time {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .card-text {
+            font-size: 0.98rem;
+            line-height: 1.6;
+            color: var(--text-primary);
+            white-space: pre-wrap;
+        }
+
+        /* 카드 삭제 버튼 */
+        .delete-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            opacity: 0.4;
+            padding: 4px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .delete-btn:hover {
+            opacity: 1;
+            color: #e53e3e;
+            background-color: rgba(229, 62, 62, 0.1);
+        }
+
+        /* 토스트 팝업 */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--toast-bg);
+            color: var(--text-primary);
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* 애니메이션 모음 */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes wave {
+            0% { transform: rotate( 0.0deg) }
+           10% { transform: rotate(14.0deg) }
+           20% { transform: rotate(-8.0deg) }
+           30% { transform: rotate(14.0deg) }
+           40% { transform: rotate(-4.0deg) }
+           55% { transform: rotate(10.0deg) }
+           70% { transform: rotate( 0.0deg) }
+          100% { transform: rotate( 0.0deg) }
+        }
+
+        /* 모바일 대응 반응형 디자인 */
+        @media (max-width: 600px) {
+            body {
+                padding: 20px 12px;
+            }
+            .form-card {
+                padding: 24px 20px;
+            }
+            h1 {
+                font-size: 1.5rem;
+            }
+        }
+
+        /* 꽃가루 축하 효과 스타일 */
+        .confetti {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: fall 1s ease-out forwards;
+            z-index: 99;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(120px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- 헤더 영역 (제목 + 다크모드 스위치) -->
+        <header>
+            <div class="title-wrapper">
+                <span class="title-icon">👋</span>
+                <h1>우리 반 방명록</h1>
+            </div>
+            <button class="theme-toggle" id="themeToggleBtn" title="화면 테마 변경">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+        </header>
+
+        <!-- 방명록 입력 카드 (이름, 메시지) -->
+        <main class="form-card" id="formCard">
+            <!-- 프로필 아바타 선택 영역 -->
+            <div class="input-group">
+                <label><i class="fa-regular fa-face-smile"></i> 아바타 선택</label>
+                <div class="avatar-selector" id="avatarSelector">
+                    <!-- JS에서 동적으로 생성 또는 직접 나열 -->
+                    <div class="avatar-option selected" data-avatar="👨‍🎓">👨‍🎓</div>
+                    <div class="avatar-option" data-avatar="👩‍🎓">👩‍🎓</div>
+                    <div class="avatar-option" data-avatar="🦊">🦊</div>
+                    <div class="avatar-option" data-avatar="🐱">🐱</div>
+                    <div class="avatar-option" data-avatar="🐻">🐻</div>
+                    <div class="avatar-option" data-avatar="🦄">🦄</div>
+                    <div class="avatar-option" data-avatar="🤖">🤖</div>
+                    <div class="avatar-option" data-avatar="🦖">🦖</div>
+                </div>
+            </div>
+
+            <!-- 이름 입력 필드 -->
+            <div class="input-group">
+                <label for="nameInput"><i class="fa-solid fa-signature"></i> 이름</label>
+                <input type="text" id="nameInput" placeholder="이름을 입력해주세요" maxlength="15" required autocomplete="off">
+            </div>
+
+            <!-- 메시지 입력 필드 -->
+            <div class="input-group">
+                <label for="messageInput"><i class="fa-regular fa-comment-dots"></i> 남길 메시지</label>
+                <textarea id="messageInput" placeholder="따뜻하고 즐거운 메시지를 남겨주세요!" maxlength="200" required></textarea>
+            </div>
+
+            <!-- 남기기 버튼 -->
+            <button class="submit-btn" id="submitBtn">
+                <span>남기기</span> <i class="fa-solid fa-paper-plane"></i>
+            </button>
+        </main>
+
+        <!-- 방명록 목록 영역 -->
+        <section>
+            <div class="list-header">
+                <div class="list-title">
+                    <span>남겨진 이야기</span>
+                    <span class="msg-count" id="messageCount">0</span>
+                </div>
+            </div>
+            
+            <div class="message-list" id="messageList" style="margin-top: 16px;">
+                <!-- 방명록 목록이 동적으로 렌더링되는 공간 -->
+            </div>
+        </section>
+    </div>
+
+    <!-- 알림용 토스트 팝업 -->
+    <div class="toast" id="toast">
+        <i class="fa-solid fa-circle-check" style="color: #48bb78;"></i>
+        <span id="toastMessage">메시지가 등록되었습니다!</span>
+    </div>
+
+    <script>
+        // DOM 요소 선언
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
+        const themeIcon = themeToggleBtn.querySelector('i');
+        const avatarSelector = document.getElementById('avatarSelector');
+        const nameInput = document.getElementById('nameInput');
+        const messageInput = document.getElementById('messageInput');
+        const submitBtn = document.getElementById('submitBtn');
+        const messageList = document.getElementById('messageList');
+        const messageCount = document.getElementById('messageCount');
+        const formCard = document.getElementById('formCard');
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toastMessage');
+
+        // 상태값 관리
+        let selectedAvatar = '👨‍🎓';
+        let messages = [];
+
+        // 다크/라이트 테마 설정 초기화
+        const initTheme = () => {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            updateThemeIcon(savedTheme);
+        };
+
+        const updateThemeIcon = (theme) => {
+            if (theme === 'dark') {
+                themeIcon.className = 'fa-solid fa-sun';
+                themeToggleBtn.style.color = '#fcd34d';
+            } else {
+                themeIcon.className = 'fa-solid fa-moon';
+                themeToggleBtn.style.color = 'var(--text-primary)';
+            }
+        };
+
+        // 테마 토글 버튼 클릭 핸들러
+        themeToggleBtn.addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+        });
+
+        // 아바타 선택 핸들러
+        avatarSelector.addEventListener('click', (e) => {
+            const option = e.target.closest('.avatar-option');
+            if (!option) return;
+
+            // 기존 선택 제거 및 새로운 선택 적용
+            avatarSelector.querySelectorAll('.avatar-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            option.classList.add('selected');
+            selectedAvatar = option.dataset.avatar;
+        });
+
+        // 상대적인 시간 표시 함수 (방금 전, 5분 전 등)
+        const formatTime = (timestamp) => {
+            const now = new Date().getTime();
+            const diff = now - timestamp;
+            
+            const minutes = Math.floor(diff / 60000);
+            const hours = Math.floor(diff / 3600000);
+            const days = Math.floor(diff / 86400000);
+
+            if (diff < 60000) {
+                return '방금 전';
+            } else if (minutes < 60) {
+                return `${minutes}분 전`;
+            } else if (hours < 24) {
+                return `${hours}시간 전`;
+            } else if (days < 7) {
+                return `${days}일 전`;
+            } else {
+                const date = new Date(timestamp);
+                return `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, '0')}.${String(date.getDate()).padStart(2, '0')}`;
+            }
+        };
+
+        // 토스트 알림 표시 함수
+        const showToast = (msg, success = true) => {
+            toastMessage.textContent = msg;
+            const icon = toast.querySelector('i');
+            if (success) {
+                icon.className = 'fa-solid fa-circle-check';
+                icon.style.color = '#48bb78';
+            } else {
+                icon.className = 'fa-solid fa-circle-exclamation';
+                icon.style.color = '#e53e3e';
+            }
+            
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2500);
+        };
+
+        // 로컬스토리지에서 데이터 로드
+        const loadMessages = () => {
+            const stored = localStorage.getItem('class_guestbook');
+            if (stored) {
+                messages = JSON.parse(stored);
+            }
+            renderMessages();
+        };
+
+        // 로컬스토리지에 데이터 저장
+        const saveMessages = () => {
+            localStorage.setItem('class_guestbook', JSON.stringify(messages));
+            renderMessages();
+        };
+
+        // 삭제 기능
+        const deleteMessage = (id) => {
+            messages = messages.filter(msg => msg.id !== id);
+            saveMessages();
+            showToast('방명록이 성공적으로 삭제되었습니다.', false);
+        };
+
+        // 방명록 렌더링
+        const renderMessages = () => {
+            messageCount.textContent = messages.length;
+            
+            if (messages.length === 0) {
+                messageList.innerHTML = `
+                    <div class="no-message">
+                        <i class="fa-solid fa-quote-left"></i>
+                        <p>아직 남겨진 이야기가 없습니다.</p>
+                        <p style="font-size: 0.85rem; opacity: 0.7;">첫 번째로 발자취를 남겨보세요!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // 최신 메시지가 위로 오게 정렬
+            messageList.innerHTML = messages.map(msg => `
+                <div class="message-card" data-id="${msg.id}">
+                    <div class="card-avatar">${msg.avatar}</div>
+                    <div class="card-content">
+                        <div class="card-top">
+                            <div class="card-author">${escapeHTML(msg.author)}</div>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <span class="card-time" data-time="${msg.timestamp}">${formatTime(msg.timestamp)}</span>
+                                <button class="delete-btn" onclick="deleteMessage('${msg.id}')" title="삭제하기">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <p class="card-text">${escapeHTML(msg.text)}</p>
+                    </div>
+                </div>
+            `).join('');
+        };
+
+        // XSS 방지 특수문자 이스케이프
+        const escapeHTML = (text) => {
+            return text
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        };
+
+        // 방명록 등록 시 축하 파티클 효과 생성
+        const createConfettiEffect = (x, y) => {
+            const colors = ['#f56565', '#ed8936', '#ecc94b', '#48bb78', '#38b2ac', '#4299e1', '#667eea', '#9f7aea'];
+            for (let i = 0; i < 30; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+                
+                // 임의의 위치 및 각도
+                confetti.style.left = `${x}px`;
+                confetti.style.top = `${y}px`;
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                
+                // 랜덤한 방향 및 크기 지정
+                const scale = Math.random() * 0.6 + 0.4;
+                confetti.style.transform = `scale(${scale})`;
+                
+                // 커스텀 애니메이션 변수 주입
+                const destX = (Math.random() - 0.5) * 150;
+                const destY = (Math.random() * 100) + 50;
+                confetti.animate([
+                    { transform: 'translate(0, 0) rotate(0deg)', opacity: 1 },
+                    { transform: `translate(${destX}px, ${destY}px) rotate(${Math.random() * 360}deg)`, opacity: 0 }
+                ], {
+                    duration: Math.random() * 500 + 700,
+                    easing: 'cubic-bezier(0.1, 0.8, 0.3, 1)',
+                    fill: 'forwards'
+                });
+
+                formCard.appendChild(confetti);
+                setTimeout(() => confetti.remove(), 1200);
+            }
+        };
+
+        // 등록 제출 이벤트 처리
+        const handleSubmit = () => {
+            const author = nameInput.value.trim();
+            const text = messageInput.value.trim();
+
+            if (!author) {
+                showToast('이름을 입력해주세요.', false);
+                nameInput.focus();
+                return;
+            }
+
+            if (!text) {
+                showToast('남길 메시지를 입력해주세요.', false);
+                messageInput.focus();
+                return;
+            }
+
+            // 새 메시지 객체 생성
+            const newMsg = {
+                id: Date.now().toString() + Math.random().toString(36).substr(2, 5),
+                avatar: selectedAvatar,
+                author: author,
+                text: text,
+                timestamp: Date.now()
+            };
+
+            // 목록 처음에 추가
+            messages.unshift(newMsg);
+            saveMessages();
+
+            // 꽃가루 연출 실행 (남기기 버튼 영역 주변에서 발생하도록 타겟팅)
+            const rect = submitBtn.getBoundingClientRect();
+            const cardRect = formCard.getBoundingClientRect();
+            const clickX = rect.left - cardRect.left + (rect.width / 2);
+            const clickY = rect.top - cardRect.top + (rect.height / 2);
+            createConfettiEffect(clickX, clickY);
+
+            // 입력값 리셋
+            nameInput.value = '';
+            messageInput.value = '';
+            
+            showToast('방명록에 발자취를 남겼습니다! 🎉');
+        };
+
+        // 등록 이벤트 등록
+        submitBtn.addEventListener('click', handleSubmit);
+
+        // 엔터키 처리 (메시지 입력 창에서 Shift+Enter는 개행, Enter는 등록)
+        messageInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleSubmit();
+            }
+        });
+
+        // 1분마다 등록된 메시지들의 상대적 시간 갱신
+        setInterval(() => {
+            const timeSpans = document.querySelectorAll('.card-time');
+            timeSpans.forEach(span => {
+                const timestamp = parseInt(span.getAttribute('data-time'));
+                span.textContent = formatTime(timestamp);
+            });
+        }, 60000);
+
+        // 초기 로드
+        initTheme();
+        loadMessages();
+    </script>
+</body>
+</html>

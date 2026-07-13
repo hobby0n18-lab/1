@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>실시간 글자수 세기 & 맞춤법 검사기</title>
+  <!-- Pretendard 및 Outfit 웹폰트 로드 -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-primary: #090d16;
+      --bg-secondary: #111827;
+      --bg-card: rgba(21, 30, 50, 0.7);
+      --border-color: rgba(255, 255, 255, 0.08);
+      --accent: #8b5cf6;
+      --accent-rgb: 139, 92, 246;
+      --accent-hover: #7c3aed;
+      --success: #10b981;
+      --error: #f43f5e;
+      --warning: #f59e0b;
+      --text-main: #f9fafb;
+      --text-muted: #9ca3af;
+      --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(139, 92, 246, 0.15) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.08) 0px, transparent 50%);
+      color: var(--text-main);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.6;
+    }
+
+    header {
+      padding: 2rem 5% 1rem 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-color);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: rgba(9, 13, 22, 0.8);
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .logo-icon {
+      width: 2.5rem;
+      height: 2.5rem;
+      background: linear-gradient(135deg, var(--accent), var(--success));
+      border-radius: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: white;
+      font-family: 'Outfit', sans-serif;
+      box-shadow: 0 0 15px rgba(139, 92, 246, 0.4);
+    }
+
+    .logo-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      background: linear-gradient(to right, #ffffff, #d1d5db);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .logo-title span {
+      font-family: 'Outfit', sans-serif;
+      color: var(--accent);
+      -webkit-text-fill-color: initial;
+    }
+
+    main {
+      flex: 1;
+      padding: 2rem 5%;
+      max-width: 1600px;
+      margin: 0 auto;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 2rem;
+    }
+
+    @media (max-width: 1024px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Left Side: Editor & Actions */
+    .editor-section {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 1.25rem;
+      backdrop-filter: blur(16px);
+      box-shadow: var(--shadow-lg);
+      padding: 1.5rem;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .card:hover {
+      border-color: rgba(139, 92, 246, 0.3);
+    }
+
+    .editor-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .editor-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .editor-controls {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .font-size-control {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .font-size-slider {
+      -webkit-appearance: none;
+      width: 80px;
+      height: 4px;
+      border-radius: 2px;
+      background: #374151;
+      outline: none;
+    }
+
+    .font-size-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    .font-size-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.3);
+    }
+
+    .textarea-wrapper {
+      position: relative;
+      min-height: 450px;
+      border-radius: 0.75rem;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      background: rgba(0, 0, 0, 0.2);
+      overflow: hidden;
+    }
+
+    .main-textarea {
+      width: 100%;
+      height: 450px;
+      background: transparent;
+      border: none;
+      resize: none;
+      padding: 1.25rem;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 16px;
+      line-height: 1.7;
+      outline: none;
+      position: relative;
+      z-index: 2;
+    }
+
+    .textarea-wrapper::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(90deg, var(--accent), var(--success));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s ease;
+      z-index: 3;
+    }
+
+    .textarea-wrapper:focus-within::after {
+      transform: scaleX(1);
+    }
+
+    .editor-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.5rem;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 0.6rem 1.2rem;
+      border-radius: 0.75rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.2);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+      box-shadow: 0 4px 12px rgba(139, 92, 246, 0.2);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      box-shadow: 0 6px 16px rgba(139, 92, 246, 0.3);
+    }
+
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.1);
+      border-color: rgba(244, 63, 94, 0.2);
+      color: var(--error);
+    }
+
+    .btn-danger:hover {
+      background: rgba(244, 63, 94, 0.2);
+      border-color: var(--error);
+    }
+
+    /* Target Goal Setting */
+    .goal-container {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 0.5rem 1rem;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border-color);
+    }
+
+    .goal-input {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid var(--accent);
+      color: white;
+      font-weight: 700;
+      width: 60px;
+      text-align: center;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .goal-progress {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Right Side: Stats Panel & Spellcheck list */
+    .dashboard-section {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    /* Tabs Header */
+    .tabs-header {
+      display: flex;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 0.75rem;
+      padding: 0.3rem;
+      border: 1px solid var(--border-color);
+    }
+
+    .tab-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 0.75rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 0.5rem;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .tab-btn.active {
+      background: var(--bg-secondary);
+      color: white;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+
+    .stat-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      border-radius: 1rem;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: var(--accent);
+      opacity: 0.5;
+    }
+
+    .stat-card.success::before {
+      background: var(--success);
+    }
+
+    .stat-card-title {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-card-value {
+      font-size: 1.8rem;
+      font-weight: 800;
+      font-family: 'Outfit', sans-serif;
+      line-height: 1.2;
+    }
+
+    .stat-card-unit {
+      font-size: 0.85rem;
+      font-weight: 400;
+      color: var(--text-muted);
+      margin-left: 0.25rem;
+    }
+
+    .stat-card-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+    }
+
+    /* Spell Check Tab View */
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Spelling Correction Interface */
+    .spellcheck-container {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .spellcheck-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .error-count-badge {
+      background: rgba(244, 63, 94, 0.1);
+      color: var(--error);
+      padding: 0.25rem 0.75rem;
+      border-radius: 50rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .error-count-badge.clean {
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--success);
+    }
+
+    /* Interactive text viewer with error markers */
+    .interactive-viewer {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border-color);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      max-height: 250px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+      font-size: 0.95rem;
+      line-height: 1.7;
+    }
+
+    .interactive-viewer:empty::before {
+      content: '여기에 글을 입력하면 실시간으로 맞춤법을 검사하고 오류를 표시합니다.';
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .spell-error {
+      border-bottom: 2px wavy var(--error);
+      background-color: rgba(244, 63, 94, 0.15);
+      cursor: pointer;
+      transition: all 0.2s;
+      padding: 0 2px;
+      border-radius: 2px;
+    }
+
+    .spell-error:hover {
+      background-color: rgba(244, 63, 94, 0.3);
+      box-shadow: 0 0 8px rgba(244, 63, 94, 0.4);
+    }
+
+    /* Error card list */
+    .error-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      max-height: 350px;
+      overflow-y: auto;
+      padding-right: 0.25rem;
+    }
+
+    .error-item {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      border-radius: 0.75rem;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      transition: all 0.2s ease;
+      animation: slideIn 0.3s ease-out;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .error-item:hover {
+      border-color: rgba(244, 63, 94, 0.3);
+      background: rgba(244, 63, 94, 0.02);
+    }
+
+    .error-item.active-highlight {
+      border-color: var(--accent);
+      background: rgba(139, 92, 246, 0.05);
+      box-shadow: 0 0 12px rgba(139, 92, 246, 0.15);
+    }
+
+    .error-word-flow {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 700;
+    }
+
+    .original-word {
+      color: var(--error);
+      text-decoration: line-through;
+      background: rgba(244, 63, 94, 0.1);
+      padding: 0.1rem 0.4rem;
+      border-radius: 0.25rem;
+    }
+
+    .correction-arrow {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    .corrected-word {
+      color: var(--success);
+      background: rgba(16, 185, 129, 0.1);
+      padding: 0.1rem 0.4rem;
+      border-radius: 0.25rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .error-explanation {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .error-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      margin-top: 0.25rem;
+    }
+
+    .error-btn {
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 0.3rem 0.8rem;
+      border-radius: 0.5rem;
+      font-size: 0.8rem;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .error-btn:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .error-btn.fix {
+      background: var(--success);
+      border-color: var(--success);
+      color: white;
+    }
+
+    .error-btn.fix:hover {
+      background: #059669;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+    }
+
+    .empty-state-icon {
+      font-size: 2.5rem;
+      color: var(--success);
+      margin-bottom: 0.5rem;
+    }
+
+    /* Progress Goal Ring */
+    .goal-circle-wrapper {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      border-radius: 1.25rem;
+      gap: 1.5rem;
+    }
+
+    .goal-circle-svg {
+      width: 90px;
+      height: 90px;
+      transform: rotate(-90deg);
+    }
+
+    .goal-circle-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.05);
+      stroke-width: 8;
+    }
+
+    .goal-circle-bar {
+      fill: none;
+      stroke: url(#goalGrad);
+      stroke-width: 8;
+      stroke-linecap: round;
+      stroke-dasharray: 251.2;
+      stroke-dashoffset: 251.2;
+      transition: stroke-dashoffset 0.4s ease;
+    }
+
+    .goal-circle-text {
+      position: absolute;
+      font-size: 1.1rem;
+      font-weight: 800;
+      font-family: 'Outfit', sans-serif;
+      text-align: center;
+    }
+
+    .goal-info-text {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .goal-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .goal-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: var(--bg-secondary);
+      border: 1px solid var(--accent);
+      color: white;
+      padding: 1rem 1.5rem;
+      border-radius: 0.75rem;
+      box-shadow: var(--shadow-lg);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 99px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    /* Footer styling */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-color);
+      margin-top: auto;
+    }
+
+    /* SVG Icon styles */
+    .icon {
+      width: 1.2rem;
+      height: 1.2rem;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo-container">
+      <div class="logo-icon">W</div>
+      <div class="logo-title">글자수 <span>&</span> 맞춤법 검사기</div>
+    </div>
+    <div class="goal-container">
+      <label for="goal-input-id" class="goal-progress" style="cursor: pointer;">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+        <span>목표 글자수:</span>
+      </label>
+      <input type="number" id="goal-input-id" class="goal-input" value="1000" min="0" step="100" oninput="updateGoal()">
+      <span class="goal-progress">자</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- Left Panel: Text Editor -->
+    <section class="editor-section">
+      <div class="card" style="display: flex; flex-direction: column; flex: 1;">
+        <div class="editor-header">
+          <h2 class="editor-title">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4z"></path></svg>
+            본문 입력기
+          </h2>
+          <div class="editor-controls">
+            <div class="font-size-control">
+              <span>가-</span>
+              <input type="range" class="font-size-slider" id="fontSlider" min="12" max="24" value="16" oninput="changeFontSize(this.value)">
+              <span>가+</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="textarea-wrapper">
+          <textarea id="editor" class="main-textarea" placeholder="여기에 분석하고 싶은 텍스트를 입력하거나 파일을 마우스로 끌어다 놓으세요(Drag & Drop)..." spellcheck="false" oninput="onTextChange()"></textarea>
+        </div>
+
+        <div class="editor-footer">
+          <div class="btn-group">
+            <button class="btn btn-primary" onclick="copyText()">
+              <svg class="icon" id="copyIcon" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              <span id="copyBtnText">복사하기</span>
+            </button>
+            <button class="btn" onclick="triggerFileInput()">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+              파일 불러오기
+            </button>
+            <input type="file" id="fileInput" style="display: none;" accept=".txt,.html,.md,.css,.js" onchange="loadFile(event)">
+            <button class="btn" onclick="exportTxt()">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              TXT 저장
+            </button>
+          </div>
+          <button class="btn btn-danger" onclick="clearEditor()">
+            <svg class="icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+            지우기
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Panel: Tabs, Dashboard & Correction -->
+    <section class="dashboard-section">
+      <!-- Tabs Selector -->
+      <div class="tabs-header">
+        <button class="tab-btn active" onclick="switchTab('stats')">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+          글자수 통계
+        </button>
+        <button class="tab-btn" onclick="switchTab('spellcheck')">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+          맞춤법 교정
+        </button>
+      </div>
+
+      <!-- Tab: Stats -->
+      <div id="stats-tab" class="tab-content active">
+        <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+          
+          <!-- Circular Progress Card -->
+          <div class="goal-circle-wrapper">
+            <div style="position: relative; display: flex; align-items: center; justify-content: center;">
+              <svg class="goal-circle-svg">
+                <defs>
+                  <linearGradient id="goalGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="var(--accent)" />
+                    <stop offset="100%" stop-color="var(--success)" />
+                  </linearGradient>
+                </defs>
+                <circle class="goal-circle-bg" cx="45" cy="45" r="40" />
+                <circle class="goal-circle-bar" id="goalCircle" cx="45" cy="45" r="40" />
+              </svg>
+              <div class="goal-circle-text" id="goalPercent">0%</div>
+            </div>
+            <div class="goal-info-text">
+              <span class="goal-title">목표 글자수 달성률</span>
+              <span class="goal-desc" id="goalDesc">공백 포함 글자수 기준 분석 중...</span>
+            </div>
+          </div>
+
+          <!-- Stats Cards Grid -->
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span class="stat-card-title">공백 포함 글자수</span>
+              <div>
+                <span class="stat-card-value" id="charWithSpaces">0</span>
+                <span class="stat-card-unit">자</span>
+              </div>
+            </div>
+            
+            <div class="stat-card success">
+              <span class="stat-card-title">공백 제외 글자수</span>
+              <div>
+                <span class="stat-card-value" id="charWithoutSpaces">0</span>
+                <span class="stat-card-unit">자</span>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <span class="stat-card-title">용량 (EUC-KR)</span>
+              <div>
+                <span class="stat-card-value" id="bytesEucKr">0</span>
+                <span class="stat-card-unit">Byte</span>
+              </div>
+              <span class="stat-card-sub">한글 2Byte, 영문/기호 1Byte</span>
+            </div>
+
+            <div class="stat-card">
+              <span class="stat-card-title">용량 (UTF-8)</span>
+              <div>
+                <span class="stat-card-value" id="bytesUtf8">0</span>
+                <span class="stat-card-unit">Byte</span>
+              </div>
+              <span class="stat-card-sub">한글 3Byte, 영문/기호 1Byte</span>
+            </div>
+
+            <div class="stat-card">
+              <span class="stat-card-title">단어 수</span>
+              <div>
+                <span class="stat-card-value" id="wordCount">0</span>
+                <span class="stat-card-unit">개</span>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <span class="stat-card-title">문장 및 문단</span>
+              <div>
+                <span class="stat-card-value" id="sentenceCount">0</span>
+                <span class="stat-card-unit">문장</span>
+              </div>
+              <span class="stat-card-sub" id="paragraphCount">0개 문단</span>
+            </div>
+          </div>
+
+          <!-- Reading Time Card -->
+          <div class="stat-card" style="flex-direction: row; align-items: center; gap: 1rem; border-color: rgba(16, 185, 129, 0.2);">
+            <div style="background: rgba(16, 185, 129, 0.1); padding: 0.75rem; border-radius: 0.75rem; color: var(--success);">
+              <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            </div>
+            <div>
+              <div style="font-size: 0.85rem; color: var(--text-muted);">예상 독서 시간</div>
+              <div style="font-weight: 700; font-size: 1.1rem;"><span id="readingTime" style="color: var(--success); font-family: 'Outfit'; font-size: 1.3rem;">0</span>분 <span id="readingTimeSec" style="color: var(--success); font-family: 'Outfit'; font-size: 1.3rem;">0</span>초 소요</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Tab: Spellcheck -->
+      <div id="spellcheck-tab" class="tab-content">
+        <div class="card spellcheck-container">
+          <div class="spellcheck-header">
+            <h3 style="font-size: 1rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem;">
+              맞춤법 오류 실시간 탐지
+            </h3>
+            <span class="error-count-badge clean" id="errorBadge">오류 없음</span>
+          </div>
+
+          <!-- Highlight Preview -->
+          <div class="interactive-viewer" id="viewer"></div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.5rem;">
+            <span style="font-size: 0.8rem; color: var(--text-muted); display: flex; align-items: center; gap: 0.25rem;">
+              <svg class="icon" style="width:1rem; height:1rem;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+              본문에서 밑줄 쳐진 단어를 누르거나 우측 목록을 확인하세요.
+            </span>
+            <button class="btn btn-primary" id="fixAllBtn" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;" onclick="fixAllErrors()" disabled>모두 교정</button>
+          </div>
+
+          <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 0.5rem 0;">
+
+          <!-- Error Details List -->
+          <div class="error-list" id="errorList">
+            <div class="empty-state">
+              <span class="empty-state-icon">✓</span>
+              <p>맞춤법 오류가 발견되지 않았습니다.</p>
+              <p style="font-size: 0.8rem;">검사기에 추가된 40여 가지 빈출 맞춤법 오류를 실시간 필터링합니다.</p>
+            </div>
+          </div>
+
+          <div style="text-align: center; margin-top: 0.5rem;">
+            <a href="https://speller.cs.pusan.ac.kr/" target="_blank" rel="noopener noreferrer" style="color: var(--accent); font-size: 0.8rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.25rem; font-weight: 600;">
+              부산대 한국어 맞춤법/문법 검사기 바로가기
+              <svg class="icon" style="width:0.8rem; height:0.8rem;" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notification System -->
+  <div class="toast" id="toast">
+    <svg class="icon" style="color: var(--success);" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+    <span id="toastMsg">텍스트가 클립보드에 복사되었습니다!</span>
+  </div>
+
+  <footer>
+    <p>&copy; 2026 Live Character Counter & Spell Checker. Made for practice.</p>
+  </footer>
+
+  <script>
+    // 로컬 스토리지 키
+    const STORAGE_KEY = 'writing_practice_text';
+    const GOAL_KEY = 'writing_practice_goal';
+
+    // 맞춤법 검사 사전 데이터 (단어 기반 단순교정용 데이터베이스)
+    const spellingRules = [
+      { pattern: /몇일/g, replacement: "며칠", reason: "'몇일'은 한국어 표준어가 아닙니다. 항상 '며칠'로 적어야 합니다." },
+      { pattern: /역활/g, replacement: "역할", reason: "'역활'은 잘못된 한자 표기입니다. '역할(役割)'이 올바른 명사입니다." },
+      { pattern: /금새/g, replacement: "금세", reason: "'금시에'가 줄어든 부사이므로 '금세'가 맞습니다." },
+      { pattern: /바램/g, replacement: "바람", reason: "'바라다'에서 파생된 명사형은 '바람'이 올바릅니다. (바램 X)" },
+      { pattern: /설레임/g, replacement: "설렘", reason: "'설레다'의 명사형 표기는 '설렘'입니다. (설레임 X)" },
+      { pattern: /오랫만에/g, replacement: "오랜만에", reason: "'오래간만'의 준말이므로 '오랜만에'가 맞습니다." },
+      { pattern: /어의없/g, replacement: "어이없", reason: "'너무 뜻밖이라 기가 막히다'는 단어는 '어이없다'가 표준어입니다." },
+      { pattern: /않하고/g, replacement: "안 하고", reason: "부사 '안'과 동사 '하다'의 합성/띄어쓰기 오류입니다. '안 하고' 또는 '하지 않고'가 맞습니다." },
+      { pattern: /않돼/g, replacement: "안 돼", reason: "'않'은 '아니하'의 줄임말로 문맥에 맞지 않습니다. 부사 '안' + '돼(되어)'를 써서 '안 돼'가 맞습니다." },
+      { pattern: /안되([요\.!\s]+)/g, replacement: (match, p1) => `안 돼${p1}`, reason: "문장 끝에서 종결형으로 쓰일 때는 '돼(되어)'를 써서 '안 돼' 또는 '안 돼요'가 맞습니다." },
+      { pattern: /제작년/g, replacement: "재작년", reason: "지난해의 바로 전 해는 두 번을 뜻하는 재(再)를 써서 '재작년(再昨年)'입니다." },
+      { pattern: /희안하/g, replacement: "희한하", reason: "'드물고 진귀하다'의 의미는 '희한(稀罕)하다'가 맞습니다." },
+      { pattern: /문안한/g, replacement: "무난한", reason: "'이러저러한 결점이나 어려움이 없다'는 뜻은 없을 무(無)를 쓴 '무난(無難)하다'입니다." },
+      { pattern: /문안해/g, replacement: "무난해", reason: "'무난하다'가 올바른 형용사입니다." },
+      { pattern: /임마/g, replacement: "인마", reason: "비속어 격인 호칭은 '인마'가 표준어이며, '임마'는 표준어가 아닙니다." },
+      { pattern: /어짜피/g, replacement: "어차피", reason: "'어차피(於此彼)'가 올바른 한자 부사입니다." },
+      { pattern: /개발쇠발/g, replacement: "개발새발", reason: "'괴발개발' 또는 '개발새발'이 둘 다 표준어이며, '개발쇠발'은 틀린 표기입니다." },
+      { pattern: /구비구비/g, replacement: "굽이굽이", reason: "'굽이굽이'가 표준 한글 맞춤법 표기입니다." },
+      { pattern: /일찌기/g, replacement: "일찍이", reason: "부사 '일찍' 뒤에 '-이'가 붙은 형태이므로 '일찍이'로 적어야 합니다." },
+      { pattern: /짜집기/g, replacement: "짜깁기", reason: "기존의 옷감이나 글을 짜서 깁는 의미이므로 '짜깁기'가 표준어입니다." },
+      { pattern: /덤블링/g, replacement: "텀블링", reason: "외래어 표기법에 따르면 '텀블링(tumbling)'이 바릅니다." },
+      { pattern: /주구장창/g, replacement: "주야장천", reason: "'밤낮으로 쉬지 않고 흘러감'의 사자성어는 '주야장천(晝夜長川)'이 바른 표기입니다." },
+      { pattern: /명예회손/g, replacement: "명예훼손", reason: "이름이나 가치를 더럽히고 헐뜯는 것은 '명예훼손(名譽毁損)'입니다." },
+      { pattern: /바람물질/g, replacement: "발암물질", reason: "암을 유발하는 물질은 '발암(發癌)물질'입니다." },
+      { pattern: /바람 물질/g, replacement: "발암 물질", reason: "'발암 물질'이 올바른 한자 표기입니다." },
+      { pattern: /골치거리/g, replacement: "골칫거리", reason: "명사와 명사가 만나 사이시옷이 추가된 '골칫거리'가 맞습니다." },
+      { pattern: /댓가/g, replacement: "대가", reason: "한자어 합성어(代價)에는 예외 6가지를 제외하고 사이시옷을 쓰지 않으므로 '대가'가 맞습니다." },
+      { pattern: /치뤄/g, replacement: "치러", reason: "동사 원형 '치르다' 뒤에 어미 '어'가 결합하면 ㅡ탈락으로 '치러'가 됩니다. (치뤄 X)" },
+      { pattern: /치뤘다/g, replacement: "치렀다", reason: "'치렀다'가 맞습니다." },
+      { pattern: /잠궈/g, replacement: "잠가", reason: "동사 원형 '잠그다'는 '아'와 결합하여 '잠가'가 됩니다. (잠궈 X)" },
+      { pattern: /잠궜다/g, replacement: "잠갔다", reason: "문이나 자물쇠를 잠근 상태는 '잠갔다'가 맞습니다." },
+      { pattern: /담궈/g, replacement: "담가", reason: "동사 원형 '담그다'는 '아'와 결합하여 '담가'가 맞습니다. (담궈 X)" },
+      { pattern: /담궜다/g, replacement: "담갔다", reason: "김치나 술을 물에 넣은 행동은 '담갔다'가 맞습니다." },
+      { pattern: /단언컨데/g, replacement: "단언컨대", reason: "'하'가 통째로 줄어들어 거센소리가 나는 어미는 '컨대'를 사용하므로 '단언컨대'가 맞습니다." },
+      { pattern: /생각컨데/g, replacement: "생각건대", reason: "무성자음 'ㄱ, ㅂ, ㅅ' 뒤에서는 '하'가 완전히 줄어 '건대'가 됩니다. '생각건대'가 맞습니다." },
+      { pattern: /되물림/g, replacement: "대물림", reason: "집안이나 가업을 남겨 전해주는 명사는 '대물림'이 맞습니다." },
+      { pattern: /귀뜸/g, replacement: "귀띔", reason: "귀가 뜨이도록 일러준다는 의미이므로 '귀띔'이 맞습니다." },
+      { pattern: /어짜피/g, replacement: "어차피", reason: "'어차피(於此彼)'가 표준어입니다." }
+    ];
+
+    const textarea = document.getElementById('editor');
+    const viewer = document.getElementById('viewer');
+    const fontSlider = document.getElementById('fontSlider');
+    let currentErrors = [];
+
+    // 초기 로드
+    window.addEventListener('DOMContentLoaded', () => {
+      // 로컬 스토리지 복원
+      const savedText = localStorage.getItem(STORAGE_KEY);
+      if (savedText) {
+        textarea.value = savedText;
+      }
+      
+      const savedGoal = localStorage.getItem(GOAL_KEY);
+      if (savedGoal) {
+        document.getElementById('goal-input-id').value = savedGoal;
+      }
+      
+      // 글자 크기 복원
+      const savedFontSize = localStorage.getItem('writing_font_size');
+      if (savedFontSize) {
+        fontSlider.value = savedFontSize;
+        changeFontSize(savedFontSize);
+      }
+      
+      updateAnalysis();
+      
+      // 드래그 앤 드롭 업로드 설정
+      setupDragAndDrop();
+    });
+
+    // 텍스트 변경 이벤트 핸들러
+    function onTextChange() {
+      // 로컬 스토리지 자동 저장
+      localStorage.setItem(STORAGE_KEY, textarea.value);
+      updateAnalysis();
+    }
+
+    // 분석 & 검사 총괄 함수
+    function updateAnalysis() {
+      const text = textarea.value;
+      
+      // 1. 기본 글자수 계산
+      const charWithSpaces = text.length;
+      const charWithoutSpaces = text.replace(/\s/g, "").length;
+      
+      // 2. 바이트 수 계산 (UTF-8, EUC-KR)
+      const bytesUtf8 = new TextEncoder().encode(text).length;
+      let bytesEucKr = 0;
+      for (let i = 0; i < text.length; i++) {
+        const code = text.charCodeAt(i);
+        bytesEucKr += (code <= 0x7f) ? 1 : 2;
+      }
+      
+      // 3. 단어 수 계산
+      const words = text.trim() === "" ? 0 : text.trim().split(/\s+/).length;
+      
+      // 4. 문장 및 문단 수 계산
+      // 문장: 온점, 물음표, 느낌표 등으로 분리
+      const sentences = text.trim() === "" ? 0 : text.split(/[\.\?\!\n]+/).filter(s => s.trim() !== "").length;
+      // 문단: 엔터키(\n) 기준으로 분리
+      const paragraphs = text.trim() === "" ? 0 : text.split(/\n+/).filter(p => p.trim() !== "").length;
+      
+      // 5. 예상 독서 시간 (분당 약 500자 기준 - 한국어 성인 평균 읽기 속도)
+      const readingSpeedPerMin = 500;
+      const totalSeconds = Math.round((charWithSpaces / readingSpeedPerMin) * 60);
+      const minutes = Math.floor(totalSeconds / 60);
+      const seconds = totalSeconds % 60;
+
+      // DOM 요소 업데이트 (글자수)
+      document.getElementById('charWithSpaces').innerText = charWithSpaces.toLocaleString();
+      document.getElementById('charWithoutSpaces').innerText = charWithoutSpaces.toLocaleString();
+      document.getElementById('bytesUtf8').innerText = bytesUtf8.toLocaleString();
+      document.getElementById('bytesEucKr').innerText = bytesEucKr.toLocaleString();
+      document.getElementById('wordCount').innerText = words.toLocaleString();
+      document.getElementById('sentenceCount').innerText = sentences.toLocaleString();
+      document.getElementById('paragraphCount').innerText = `${paragraphs.toLocaleString()}개 문단`;
+      document.getElementById('readingTime').innerText = minutes;
+      document.getElementById('readingTimeSec').innerText = seconds;
+
+      // 6. 목표 진행률 업데이트
+      updateGoalProgress(charWithSpaces);
+
+      // 7. 맞춤법 검사
+      runSpellCheck(text);
+    }
+
+    // 목표 설정 관련
+    function updateGoal() {
+      const val = document.getElementById('goal-input-id').value;
+      localStorage.setItem(GOAL_KEY, val);
+      updateAnalysis();
+    }
+
+    function updateGoalProgress(currentCount) {
+      const goal = parseInt(document.getElementById('goal-input-id').value) || 0;
+      const percentEl = document.getElementById('goalPercent');
+      const circleBar = document.getElementById('goalCircle');
+      const goalDesc = document.getElementById('goalDesc');
+      
+      if (goal <= 0) {
+        percentEl.innerText = '0%';
+        circleBar.style.strokeDashoffset = 251.2;
+        goalDesc.innerText = '목표가 설정되지 않았습니다.';
+        return;
+      }
+
+      const percent = Math.min(Math.round((currentCount / goal) * 100), 100);
+      percentEl.innerText = `${percent}%`;
+
+      // SVG 대시 오프셋 계산 (반지름 r=40이므로 둘레 2 * pi * 40 = 251.2)
+      const offset = 251.2 - (251.2 * percent) / 100;
+      circleBar.style.strokeDashoffset = offset;
+
+      if (percent >= 100) {
+        goalDesc.innerHTML = `<span style="color: var(--success); font-weight: bold;">목표 달성! (${currentCount.toLocaleString()} / ${goal.toLocaleString()}자)</span>`;
+      } else {
+        goalDesc.innerText = `목표까지 ${Math.max(0, goal - currentCount).toLocaleString()}자 남았습니다. (${currentCount.toLocaleString()} / ${goal.toLocaleString()}자)`;
+      }
+    }
+
+    // 맞춤법 검사 핵심 엔진
+    function runSpellCheck(text) {
+      currentErrors = [];
+      if (!text.trim()) {
+        renderSpellCheckResults();
+        return;
+      }
+
+      const foundErrors = [];
+
+      spellingRules.forEach((rule, ruleIndex) => {
+        let match;
+        const regex = new RegExp(rule.pattern);
+        
+        // 정규식을 문자열 전체에 적용하여 매치되는 인덱스 수집
+        while ((match = regex.exec(text)) !== null) {
+          // 루프가 갇히는 현상 방지
+          if (match.index === regex.lastIndex) {
+            regex.lastIndex++;
+          }
+
+          const originalText = match[0];
+          const start = match.index;
+          const end = start + originalText.length;
+          
+          let replacement = '';
+          if (typeof rule.replacement === 'function') {
+            replacement = rule.replacement(...match);
+          } else {
+            replacement = rule.replacement;
+          }
+
+          foundErrors.push({
+            id: `err-${ruleIndex}-${start}`,
+            start,
+            end,
+            original: originalText,
+            replacement,
+            reason: rule.reason,
+            ruleIndex
+          });
+        }
+      });
+
+      // 매칭 시작 인덱스 순서대로 정렬하고 겹치는 오프셋 제외
+      foundErrors.sort((a, b) => a.start - b.start);
+      
+      let lastEnd = 0;
+      foundErrors.forEach(err => {
+        if (err.start >= lastEnd) {
+          currentErrors.push(err);
+          lastEnd = err.end;
+        }
+      });
+
+      renderSpellCheckResults();
+    }
+
+    // HTML 특수기호 변환
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // 맞춤법 결과 그리기 (실시간 뷰어 마크업 & 우측 세부 리스트)
+    function renderSpellCheckResults() {
+      const text = textarea.value;
+      const errorBadge = document.getElementById('errorBadge');
+      const errorList = document.getElementById('errorList');
+      const fixAllBtn = document.getElementById('fixAllBtn');
+
+      if (currentErrors.length === 0) {
+        errorBadge.innerText = '오류 없음';
+        errorBadge.className = 'error-count-badge clean';
+        viewer.innerHTML = escapeHtml(text);
+        
+        errorList.innerHTML = `
+          <div class="empty-state">
+            <span class="empty-state-icon">✓</span>
+            <p>맞춤법 오류가 발견되지 않았습니다.</p>
+            <p style="font-size: 0.85rem;">자유롭게 글을 작성해보세요!</p>
+          </div>
+        `;
+        fixAllBtn.disabled = true;
+        return;
+      }
+
+      // 배지 업데이트
+      errorBadge.innerText = `오류 ${currentErrors.length}개`;
+      errorBadge.className = 'error-count-badge';
+      fixAllBtn.disabled = false;
+
+      // 1. 실시간 뷰어 마크업 렌더링
+      let highlightedHtml = '';
+      let lastIndex = 0;
+
+      currentErrors.forEach(err => {
+        highlightedHtml += escapeHtml(text.substring(lastIndex, err.start));
+        highlightedHtml += `<span class="spell-error" data-error-id="${err.id}" onclick="focusError('${err.id}')">${escapeHtml(err.original)}</span>`;
+        lastIndex = err.end;
+      });
+      highlightedHtml += escapeHtml(text.substring(lastIndex));
+      viewer.innerHTML = highlightedHtml;
+
+      // 2. 우측 리스트 카드 생성
+      let listHtml = '';
+      currentErrors.forEach(err => {
+        listHtml += `
+          <div class="error-item" id="card-${err.id}">
+            <div class="error-word-flow">
+              <span class="original-word">${escapeHtml(err.original)}</span>
+              <span class="correction-arrow">→</span>
+              <span class="corrected-word">
+                <svg class="icon" style="width:0.9rem; height:0.9rem; margin-right: 2px;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                ${escapeHtml(err.replacement)}
+              </span>
+            </div>
+            <div class="error-explanation">${escapeHtml(err.reason)}</div>
+            <div class="error-actions">
+              <button class="error-btn" onclick="focusInViewer('${err.id}')">위치 찾기</button>
+              <button class="error-btn fix" onclick="fixSingleError('${err.id}')">교정</button>
+            </div>
+          </div>
+        `;
+      });
+      errorList.innerHTML = listHtml;
+    }
+
+    // 뷰어 내 에러 클릭 시 카드 강조 및 스크롤
+    function focusError(errId) {
+      // 이전의 다른 카드 강조 해제
+      document.querySelectorAll('.error-item').forEach(el => el.classList.remove('active-highlight'));
+      
+      const card = document.getElementById(`card-${errId}`);
+      if (card) {
+        card.classList.add('active-highlight');
+        card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    // 카드에서 위치 찾기 클릭 시 뷰어 내 해당 텍스트 스크롤 및 효과
+    function focusInViewer(errId) {
+      const span = document.querySelector(`.spell-error[data-error-id="${errId}"]`);
+      if (span) {
+        span.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        // 임시 애니메이션 효과
+        span.style.transform = 'scale(1.2)';
+        span.style.transition = 'transform 0.2s';
+        setTimeout(() => {
+          span.style.transform = 'scale(1)';
+        }, 500);
+      }
+    }
+
+    // 개별 오류 교정
+    function fixSingleError(errId) {
+      const err = currentErrors.find(e => e.id === errId);
+      if (!err) return;
+
+      const text = textarea.value;
+      const newText = text.substring(0, err.start) + err.replacement + text.substring(err.end);
+      
+      // 에디터 텍스트 업데이트
+      textarea.value = newText;
+      
+      // 스토리지에 저장 및 분석 갱신
+      localStorage.setItem(STORAGE_KEY, newText);
+      updateAnalysis();
+      showToast("교정 완료되었습니다!");
+    }
+
+    // 모든 오류 일괄 교정 (인덱스 변화 방지를 위해 역순 처리)
+    function fixAllErrors() {
+      if (currentErrors.length === 0) return;
+
+      let text = textarea.value;
+      const sortedErrors = [...currentErrors].sort((a, b) => b.start - a.start);
+
+      sortedErrors.forEach(err => {
+        text = text.substring(0, err.start) + err.replacement + text.substring(err.end);
+      });
+
+      textarea.value = text;
+      localStorage.setItem(STORAGE_KEY, text);
+      updateAnalysis();
+      showToast("모든 맞춤법 오류를 교정했습니다!");
+    }
+
+    // 에디터 지우기
+    function clearEditor() {
+      if (confirm("정말로 작성 중인 글을 모두 지우시겠습니까?")) {
+        textarea.value = "";
+        localStorage.setItem(STORAGE_KEY, "");
+        updateAnalysis();
+        showToast("지워졌습니다.");
+      }
+    }
+
+    // 텍스트 클립보드 복사
+    function copyText() {
+      const text = textarea.value;
+      if (!text) {
+        showToast("복사할 텍스트가 없습니다.", "error");
+        return;
+      }
+
+      navigator.clipboard.writeText(text).then(() => {
+        const copyBtnText = document.getElementById('copyBtnText');
+        const copyIcon = document.getElementById('copyIcon');
+        
+        copyBtnText.innerText = "복사 완료!";
+        copyIcon.innerHTML = '<polyline points="20 6 9 17 4 12"></polyline>';
+        showToast("텍스트가 클립보드에 복사되었습니다!");
+
+        setTimeout(() => {
+          copyBtnText.innerText = "복사하기";
+          copyIcon.innerHTML = '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>';
+        }, 2000);
+      }).catch(err => {
+        console.error('클립보드 복사 실패:', err);
+        showToast("복사에 실패했습니다.", "error");
+      });
+    }
+
+    // 토스트 알림 팝업
+    function showToast(msg, type = "success") {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMsg');
+      
+      toastMsg.innerText = msg;
+      toast.classList.add('show');
+
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+
+    // 폰트 크기 변경
+    function changeFontSize(size) {
+      textarea.style.fontSize = `${size}px`;
+      localStorage.setItem('writing_font_size', size);
+    }
+
+    // 파일 내보내기 (TXT 저장)
+    function exportTxt() {
+      const text = textarea.value;
+      if (!text) {
+        showToast("저장할 내용이 없습니다.", "error");
+        return;
+      }
+
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `practice_writing_${new Date().toISOString().slice(0, 10)}.txt`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+      showToast("TXT 파일로 저장되었습니다!");
+    }
+
+    // 파일 로컬 열기 트리거
+    function triggerFileInput() {
+      document.getElementById('fileInput').click();
+    }
+
+    // 파일 열기 처리
+    function loadFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        textarea.value = e.target.result;
+        localStorage.setItem(STORAGE_KEY, e.target.result);
+        updateAnalysis();
+        showToast("파일을 성공적으로 불러왔습니다!");
+      };
+      reader.readAsText(file, "UTF-8");
+      // 파일 인풋 초기화
+      event.target.value = "";
+    }
+
+    // 드래그 앤 드롭 파일 로드 기능 지원
+    function setupDragAndDrop() {
+      const wrapper = document.querySelector('.textarea-wrapper');
+      
+      wrapper.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        wrapper.style.borderColor = 'var(--accent)';
+        wrapper.style.background = 'rgba(139, 92, 246, 0.05)';
+      });
+
+      wrapper.addEventListener('dragleave', () => {
+        wrapper.style.borderColor = 'rgba(255, 255, 255, 0.05)';
+        wrapper.style.background = 'rgba(0, 0, 0, 0.2)';
+      });
+
+      wrapper.addEventListener('drop', (e) => {
+        e.preventDefault();
+        wrapper.style.borderColor = 'rgba(255, 255, 255, 0.05)';
+        wrapper.style.background = 'rgba(0, 0, 0, 0.2)';
+
+        const file = e.dataTransfer.files[0];
+        if (file && (file.type.startsWith('text/') || file.name.endsWith('.md') || file.name.endsWith('.html') || file.name.endsWith('.txt'))) {
+          const reader = new FileReader();
+          reader.onload = function(evt) {
+            textarea.value = evt.target.result;
+            localStorage.setItem(STORAGE_KEY, evt.target.result);
+            updateAnalysis();
+            showToast("드롭된 파일을 불러왔습니다!");
+          };
+          reader.readAsText(file, "UTF-8");
+        } else {
+          showToast("텍스트 파일(.txt, .md, .html 등)만 불러올 수 있습니다.", "error");
+        }
+      });
+    }
+
+    // 탭 전환 기능
+    function switchTab(tabId) {
+      // 모든 탭 버튼 비활성화
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      // 모든 탭 콘텐츠 숨기기
+      document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+      // 클릭한 탭 및 버튼 활성화
+      const eventTarget = event.currentTarget;
+      eventTarget.classList.add('active');
+      
+      document.getElementById(`${tabId}-tab`).classList.add('active');
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,1791 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ICT_Code 학생 개발자 포트폴리오 및 학습 공간">
+  <title>ICT_Code | My Creative Workspace</title>
+  <!-- Google Fonts for sleek typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Outfit:wght@300;400;600;800&family=Plus+Jakarta+Sans:wght@300;400;600;700&family=Noto+Sans+KR:wght@300;400;700&display=swap" rel="stylesheet">
+  
+  <style>
+    /* Design Tokens */
+    :root {
+      /* Dynamic variables updated via mouse tracking */
+      --mouse-x: 50%;
+      --mouse-y: 50%;
+
+      /* Color Themes (Default: Cyber Indigo) */
+      --accent-primary: #6366f1;
+      --accent-secondary: #a855f7;
+      --accent-glow: rgba(99, 102, 241, 0.15);
+      --accent-rgb: 99, 102, 241;
+      
+      --bg-deep: #08090d;
+      --bg-surface: rgba(255, 255, 255, 0.03);
+      --bg-surface-hover: rgba(255, 255, 255, 0.06);
+      --border-color: rgba(255, 255, 255, 0.08);
+      
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      
+      --font-display: 'Outfit', 'Noto Sans KR', sans-serif;
+      --font-body: 'Plus Jakarta Sans', 'Noto Sans KR', sans-serif;
+      --font-mono: 'Fira Code', monospace;
+      
+      --transition-speed: 0.4s;
+      --transition-bezier: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Reset & Base Styles */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-deep);
+      background-image: 
+        radial-gradient(circle at var(--mouse-x) var(--mouse-y), var(--accent-glow) 0%, rgba(8, 9, 13, 0) 50%),
+        radial-gradient(circle at 80% 20%, rgba(168, 85, 247, 0.08) 0%, rgba(8, 9, 13, 0) 40%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      font-family: var(--font-body);
+      line-height: 1.5;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Custom Selection Color */
+    ::selection {
+      background: rgba(var(--accent-rgb), 0.3);
+      color: #fff;
+    }
+
+    /* Scrollbar Design */
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-deep);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-color);
+      border-radius: 5px;
+      border: 2px solid var(--bg-deep);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent-primary);
+    }
+
+    /* Typography Utilities */
+    h1, h2, h3, h4 {
+      font-family: var(--font-display);
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    p {
+      font-weight: 300;
+    }
+
+    /* Navigation Bar */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 100;
+      background: rgba(8, 9, 13, 0.7);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1.25rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 1.6rem;
+      font-weight: 800;
+      font-family: var(--font-display);
+      text-decoration: none;
+      background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      transition: var(--transition-speed) var(--transition-bezier);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .logo::before {
+      content: '';
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+      box-shadow: 0 0 10px var(--accent-primary);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: var(--transition-speed) var(--transition-bezier);
+      position: relative;
+      padding: 0.5rem 0;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--accent-primary);
+      transition: var(--transition-speed) var(--transition-bezier);
+      box-shadow: 0 0 8px var(--accent-primary);
+    }
+
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--text-main);
+    }
+
+    .nav-links a:hover::after, .nav-links a.active::after {
+      width: 100%;
+    }
+
+    /* Accent Palette Controller */
+    .palette-selector {
+      display: flex;
+      gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 0.4rem;
+      border-radius: 30px;
+      border: 1px solid var(--border-color);
+    }
+
+    .palette-btn {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .palette-btn:hover {
+      transform: scale(1.2);
+    }
+
+    .palette-btn.active {
+      border-color: #fff;
+      transform: scale(1.1);
+    }
+
+    .btn-indigo { background: linear-gradient(135deg, #6366f1, #a855f7); }
+    .btn-rose { background: linear-gradient(135deg, #f43f5e, #fb923c); }
+    .btn-emerald { background: linear-gradient(135deg, #10b981, #06b6d4); }
+    .btn-amber { background: linear-gradient(135deg, #f59e0b, #eab308); }
+
+    /* Layout Containers */
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 8rem 2rem 4rem 2rem;
+    }
+
+    section {
+      padding: 6rem 0;
+      position: relative;
+    }
+
+    .section-title {
+      font-size: 2.5rem;
+      margin-bottom: 3rem;
+      position: relative;
+      display: inline-block;
+    }
+
+    .section-title::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: 0;
+      width: 60px;
+      height: 4px;
+      background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+      border-radius: 2px;
+    }
+
+    /* Glassmorphism Cards */
+    .glass-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      padding: 2.5rem;
+      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .glass-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(255, 255, 255, 0.15);
+      box-shadow: 0 20px 40px rgba(var(--accent-rgb), 0.05), 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Buttons */
+    .btn-gradient {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.9rem 2.2rem;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      box-shadow: 0 10px 20px rgba(var(--accent-rgb), 0.3);
+    }
+
+    .btn-gradient:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 30px rgba(var(--accent-rgb), 0.5);
+    }
+
+    .btn-gradient:active {
+      transform: scale(0.98);
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.9rem 2.2rem;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-main);
+      background: transparent;
+      border: 1px solid var(--border-color);
+      border-radius: 50px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+
+    .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: var(--accent-primary);
+      transform: translateY(-2px);
+    }
+
+    /* --- HERO SECTION --- */
+    .hero-wrapper {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      align-items: center;
+      gap: 4rem;
+      min-height: 70vh;
+    }
+
+    .hero-content h1 {
+      font-size: 4rem;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 1.5rem;
+      letter-spacing: -2px;
+    }
+
+    .hero-content h1 span.gradient-text {
+      background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-content .subtitle {
+      font-size: 1.5rem;
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .typewriter-cursor {
+      display: inline-block;
+      width: 3px;
+      height: 1.5rem;
+      background-color: var(--accent-primary);
+      animation: blink 0.8s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 0; }
+      50% { opacity: 1; }
+    }
+
+    .hero-content .desc {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      max-width: 600px;
+      margin-bottom: 3rem;
+      line-height: 1.7;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .hero-visual {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Abstract Visual Animation */
+    .circle-mesh {
+      position: relative;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      background: linear-gradient(45deg, var(--accent-primary), var(--accent-secondary));
+      opacity: 0.15;
+      filter: blur(40px);
+      animation: morphing 15s infinite alternate ease-in-out;
+    }
+
+    .mesh-grid {
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      border: 1.5px dashed rgba(var(--accent-rgb), 0.3);
+      border-radius: 50%;
+      animation: spin 30s linear infinite;
+    }
+
+    .mesh-grid::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 80%;
+      height: 80%;
+      transform: translate(-50%, -50%);
+      border: 1.5px dashed rgba(var(--accent-rgb), 0.2);
+      border-radius: 50%;
+      animation: spin-reverse 20s linear infinite;
+    }
+
+    .visual-content {
+      position: absolute;
+      font-size: 5rem;
+      filter: drop-shadow(0 10px 20px rgba(var(--accent-rgb), 0.4));
+      animation: bounce 6s infinite ease-in-out;
+    }
+
+    @keyframes morphing {
+      0% { border-radius: 50% 50% 50% 50%; }
+      50% { border-radius: 30% 70% 70% 30%; }
+      100% { border-radius: 60% 40% 30% 70%; }
+    }
+
+    @keyframes spin {
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes spin-reverse {
+      100% { transform: rotate(-360deg); }
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+    }
+
+    /* --- ABOUT ME SECTION --- */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 3.5rem;
+      align-items: stretch;
+    }
+
+    /* Mock IDE Card */
+    .ide-card {
+      background: #0d0e15;
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .ide-header {
+      background: #141622;
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .ide-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .ide-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .dot-red { background-color: #ef4444; }
+    .dot-yellow { background-color: #f59e0b; }
+    .dot-green { background-color: #10b981; }
+
+    .ide-tab {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: #0d0e15;
+      padding: 0.35rem 0.8rem;
+      border-radius: 4px 4px 0 0;
+      border: 1px solid var(--border-color);
+      border-bottom: none;
+    }
+
+    .ide-body {
+      padding: 1.5rem;
+      flex: 1;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      color: #9cdcfe;
+      line-height: 1.6;
+      overflow-x: auto;
+    }
+
+    .ide-ln {
+      color: #858585;
+      margin-right: 1.25rem;
+      display: inline-block;
+      width: 15px;
+      text-align: right;
+      user-select: none;
+    }
+
+    .keyword { color: #569cd6; }
+    .string { color: #ce9178; }
+    .comment { color: #6a9955; }
+    .bracket { color: #ffd700; }
+    .property { color: #9cdcfe; }
+
+    /* About Detail Tabs */
+    .tabs-wrapper {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .tabs-nav {
+      display: flex;
+      gap: 1rem;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 2rem;
+    }
+
+    .tab-trigger {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 600;
+      padding: 0.75rem 1rem;
+      cursor: pointer;
+      position: relative;
+      transition: color 0.3s ease;
+    }
+
+    .tab-trigger.active {
+      color: var(--text-main);
+    }
+
+    .tab-trigger::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      width: 0;
+      height: 2.5px;
+      background: var(--accent-primary);
+      transition: width 0.3s ease;
+    }
+
+    .tab-trigger.active::after {
+      width: 100%;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.5s var(--transition-bezier);
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .tab-panel h3 {
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+      color: var(--accent-primary);
+    }
+
+    .tab-panel p {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      line-height: 1.8;
+      margin-bottom: 1.5rem;
+    }
+
+    .tab-list-items {
+      list-style: none;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .tab-list-items li {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.95rem;
+    }
+
+    .tab-list-items li::before {
+      content: '✓';
+      color: var(--accent-primary);
+      font-weight: 900;
+    }
+
+    /* --- SKILLS SECTION --- */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 2rem;
+    }
+
+    .skill-card {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .skill-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(135deg, transparent, rgba(var(--accent-rgb), 0.05));
+      border-radius: 0 24px 0 80px;
+    }
+
+    .skill-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+
+    .skill-icon {
+      font-size: 2.5rem;
+    }
+
+    .skill-percentage {
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--accent-primary);
+    }
+
+    .skill-card h3 {
+      font-size: 1.3rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .skill-card p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+      line-height: 1.6;
+    }
+
+    .progress-bar-container {
+      background: rgba(255, 255, 255, 0.05);
+      height: 6px;
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-fill {
+      background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+      height: 100%;
+      border-radius: 10px;
+      width: 0;
+      transition: width 1.5s ease-out;
+    }
+
+    /* --- PROJECTS SECTION --- */
+    .projects-filter-nav {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      margin-bottom: 3rem;
+    }
+
+    .filter-btn {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      padding: 0.6rem 1.5rem;
+      border-radius: 50px;
+      font-family: var(--font-display);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .filter-btn:hover, .filter-btn.active {
+      background: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: #fff;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(var(--accent-rgb), 0.3);
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 2rem;
+    }
+
+    .project-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      transform-origin: center;
+      animation: projectFadeIn 0.5s ease forwards;
+    }
+
+    @keyframes projectFadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .project-card.hidden {
+      display: none;
+    }
+
+    .project-img-placeholder {
+      height: 180px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.1), rgba(255,255,255,0.01));
+      border: 1px solid var(--border-color);
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .project-img-placeholder::before {
+      content: '';
+      position: absolute;
+      width: 150%;
+      height: 150%;
+      background: radial-gradient(circle, rgba(var(--accent-rgb), 0.15) 0%, transparent 60%);
+      top: -25%;
+      left: -25%;
+      animation: float-glow 8s infinite alternate ease-in-out;
+    }
+
+    .project-card h3 {
+      font-size: 1.35rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .project-card p {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+    }
+
+    .project-tags {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+
+    .project-tag {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 4px;
+    }
+
+    .project-links {
+      display: flex;
+      gap: 1rem;
+      margin-top: auto;
+    }
+
+    .project-link {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--accent-primary);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      transition: color 0.3s ease;
+    }
+
+    .project-link:hover {
+      color: var(--accent-secondary);
+    }
+
+    /* --- UTILITY TOOLS SECTION --- */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.5rem;
+    }
+
+    @media (max-width: 900px) {
+      .tools-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Pomodoro Timer */
+    .timer-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      gap: 2rem;
+    }
+
+    @media (max-width: 500px) {
+      .timer-content {
+        flex-direction: column;
+      }
+    }
+
+    .timer-ring-wrapper {
+      position: relative;
+      width: 160px;
+      height: 160px;
+    }
+
+    .timer-svg {
+      transform: rotate(-90deg);
+      width: 100%;
+      height: 100%;
+    }
+
+    .timer-bg-circle {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.03);
+      stroke-width: 8;
+    }
+
+    .timer-progress-circle {
+      fill: none;
+      stroke: url(#timer-gradient);
+      stroke-width: 8;
+      stroke-linecap: round;
+      stroke-dasharray: 440;
+      stroke-dashoffset: 440;
+      transition: stroke-dashoffset 1s linear;
+    }
+
+    .timer-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .timer-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      flex: 1;
+      max-width: 200px;
+    }
+
+    .timer-btn {
+      padding: 0.75rem 1.5rem;
+      font-family: var(--font-display);
+      font-weight: 600;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .timer-btn-primary {
+      background: var(--accent-primary);
+      color: #fff;
+    }
+    .timer-btn-primary:hover {
+      background: var(--accent-secondary);
+      box-shadow: 0 5px 15px rgba(var(--accent-rgb), 0.3);
+    }
+
+    .timer-btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+    }
+    .timer-btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Notepad */
+    .notepad-container {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .notepad-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .notepad-status {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .notepad-textarea {
+      flex: 1;
+      width: 100%;
+      min-height: 140px;
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 1rem;
+      color: var(--text-main);
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      resize: none;
+      outline: none;
+      transition: border-color 0.3s ease;
+    }
+
+    .notepad-textarea:focus {
+      border-color: var(--accent-primary);
+    }
+
+    /* --- CONTACT SECTION --- */
+    .contact-wrapper {
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .contact-form {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .form-group {
+      position: relative;
+    }
+
+    .form-input, .form-textarea {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1rem 1.2rem;
+      color: var(--text-main);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .form-textarea {
+      min-height: 150px;
+      resize: vertical;
+    }
+
+    .form-label {
+      position: absolute;
+      left: 1.2rem;
+      top: 1rem;
+      color: var(--text-muted);
+      pointer-events: none;
+      transition: all 0.3s var(--transition-bezier);
+      font-size: 1rem;
+    }
+
+    .form-input:focus ~ .form-label,
+    .form-input:not(:placeholder-shown) ~ .form-label,
+    .form-textarea:focus ~ .form-label,
+    .form-textarea:not(:placeholder-shown) ~ .form-label {
+      top: -0.65rem;
+      left: 0.8rem;
+      font-size: 0.75rem;
+      background: #08090d;
+      padding: 0 0.5rem;
+      color: var(--accent-primary);
+      font-weight: 600;
+    }
+
+    .form-input:focus, .form-textarea:focus {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.1);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border-color);
+      padding: 3rem 0;
+      text-align: center;
+      background: rgba(8, 9, 13, 0.9);
+      position: relative;
+      z-index: 10;
+    }
+
+    .footer-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+    }
+
+    .footer-motto {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .back-to-top {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+
+    .back-to-top:hover {
+      background: var(--accent-primary);
+      color: #fff;
+      transform: translateY(-3px);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: rgba(13, 14, 21, 0.9);
+      border: 1px solid var(--accent-primary);
+      border-left: 5px solid var(--accent-primary);
+      border-radius: 8px;
+      padding: 1rem 1.5rem;
+      color: var(--text-main);
+      font-family: var(--font-body);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      z-index: 999;
+      transform: translateY(150%);
+      transition: transform 0.5s var(--transition-bezier);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+    }
+
+    .toast-icon {
+      color: var(--accent-primary);
+      font-size: 1.2rem;
+    }
+
+    /* --- RESPONSIVE MEDIA QUERIES --- */
+    @media (max-width: 1024px) {
+      .hero-content h1 {
+        font-size: 3.2rem;
+      }
+      .about-grid {
+        grid-template-columns: 1fr;
+        gap: 3rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none; /* Can expand to hamburger menu in future */
+      }
+      .hero-wrapper {
+        grid-template-columns: 1fr;
+        text-align: center;
+        gap: 3rem;
+      }
+      .hero-visual {
+        order: -1;
+      }
+      .hero-actions {
+        justify-content: center;
+      }
+      .hero-content h1 {
+        font-size: 2.8rem;
+      }
+      .footer-content {
+        flex-direction: column;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header>
+    <div class="nav-container">
+      <a href="#" class="logo">ICT_Code</a>
+      
+      <ul class="nav-links">
+        <li><a href="#home" class="active" id="nav-home">Home</a></li>
+        <li><a href="#about" id="nav-about">About</a></li>
+        <li><a href="#skills" id="nav-skills">Skills</a></li>
+        <li><a href="#projects" id="nav-projects">Projects</a></li>
+        <li><a href="#tools" id="nav-tools">Tools</a></li>
+        <li><a href="#contact" id="nav-contact">Contact</a></li>
+      </ul>
+
+      <!-- Theme/Color Selector -->
+      <div class="palette-selector" title="Accent Color Accent Theme">
+        <button class="palette-btn btn-indigo active" onclick="setAccentTheme('indigo')"></button>
+        <button class="palette-btn btn-rose" onclick="setAccentTheme('rose')"></button>
+        <button class="palette-btn btn-emerald" onclick="setAccentTheme('emerald')"></button>
+        <button class="palette-btn btn-amber" onclick="setAccentTheme('amber')"></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- --- HERO SECTION --- -->
+    <section id="home" class="hero-wrapper">
+      <div class="hero-content">
+        <h1>
+          아이디어를 코드로<br>
+          <span class="gradient-text">현실로 만듭니다</span>
+        </h1>
+        <div class="subtitle">
+          저는 <span id="typewriter"></span><span class="typewriter-cursor"></span>
+        </div>
+        <p class="desc">
+          ICT_Code 워크스페이스에 오신 것을 환영합니다! AI 협업과 모던 프론트엔드 기술을 공부하며 다채로운 컴포넌트와 인터랙티브 솔루션을 창작해내고 있습니다.
+        </p>
+        <div class="hero-actions">
+          <a href="#projects" class="btn-gradient">
+            프로젝트 보기
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+          </a>
+          <a href="#contact" class="btn-outline">연락하기</a>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="circle-mesh"></div>
+        <div class="mesh-grid"></div>
+        <div class="visual-content">🚀</div>
+      </div>
+    </section>
+
+    <!-- --- ABOUT ME SECTION --- -->
+    <section id="about">
+      <h2 class="section-title">About Me</h2>
+      <div class="about-grid">
+        <!-- Left: Interactive Code Card -->
+        <div class="ide-card">
+          <div class="ide-header">
+            <div class="ide-dots">
+              <span class="ide-dot dot-red"></span>
+              <span class="ide-dot dot-yellow"></span>
+              <span class="ide-dot dot-green"></span>
+            </div>
+            <div class="ide-tab">profile.json</div>
+            <div></div>
+          </div>
+          <div class="ide-body">
+            <p><span class="ide-ln">1</span><span class="bracket">{</span></p>
+            <p><span class="ide-ln">2</span>  <span class="property">"name"</span>: <span class="string">"ICT_Code Learner"</span>,</p>
+            <p><span class="ide-ln">3</span>  <span class="property">"role"</span>: <span class="string">"Frontend Web Developer"</span>,</p>
+            <p><span class="ide-ln">4</span>  <span class="property">"location"</span>: <span class="string">"Seoul, Korea"</span>,</p>
+            <p><span class="ide-ln">5</span>  <span class="property">"learning"</span>: <span class="bracket">[</span></p>
+            <p><span class="ide-ln">6</span>    <span class="string">"HTML5 / Semantic markup"</span>,</p>
+            <p><span class="ide-ln">7</span>    <span class="string">"CSS3 / Grid & Flexbox & Transition"</span>,</p>
+            <p><span class="ide-ln">8</span>    <span class="string">"Modern JavaScript (ES6+)"</span></p>
+            <p><span class="ide-ln">9</span>  <span class="bracket">]</span>,</p>
+            <p><span class="ide-ln">10</span>  <span class="property">"corePhilosophy"</span>: <span class="string">"Create clean and beautiful UI"</span></p>
+            <p><span class="ide-ln">11</span><span class="bracket">}</span></p>
+          </div>
+        </div>
+
+        <!-- Right: Detail Tabs -->
+        <div class="tabs-wrapper">
+          <div>
+            <div class="tabs-nav">
+              <button class="tab-trigger active" onclick="switchTab(event, 'intro-tab')">소개</button>
+              <button class="tab-trigger" onclick="switchTab(event, 'goals-tab')">목표</button>
+              <button class="tab-trigger" onclick="switchTab(event, 'values-tab')">가치관</button>
+            </div>
+
+            <!-- Tab 1: Introduction -->
+            <div id="intro-tab" class="tab-panel active">
+              <h3>안녕하세요! 웹 프론트엔드 학습자입니다.</h3>
+              <p>
+                웹은 단순한 정보 제공의 창을 넘어, 사용자와 교감하고 스토리를 전달하는 훌륭한 매체라고 믿습니다.
+                기본기가 단단한 HTML 태그 설계부터, 감각적이고 유려한 반응형 CSS 스타일링, 그리고 역동적인 인터랙티브 자바스크립트 스크립트 작성에 이르기까지 정성을 기울여 개발에 도전하고 있습니다.
+              </p>
+              <ul class="tab-list-items">
+                <li>꼼꼼한 시맨틱 마크업 설계</li>
+                <li>세련되고 가독성 높은 UI/UX</li>
+                <li>유지보수가 원활한 코드 작성</li>
+                <li>새로운 디자인 트렌드 탐색</li>
+              </ul>
+            </div>
+
+            <!-- Tab 2: Goals -->
+            <div id="goals-tab" class="tab-panel">
+              <h3>성장과 변화를 이끄는 개발자가 되기 위해</h3>
+              <p>
+                단순히 '동작하는 웹'을 넘어서 '사용하고 싶은 웹'을 만드는 것이 목표입니다.
+                다양한 웹 API의 연동, 프레임워크 학습, 프론트엔드 성능 최적화 등을 주도하여, 글로벌 스탠다드에 걸맞은 엔지니어로 도약하고자 준비하고 있습니다.
+              </p>
+              <ul class="tab-list-items">
+                <li>Vanilla JS 마스터리</li>
+                <li>React, Next.js 프레임워크 확장</li>
+                <li>웹 최적화 및 접근성 준수</li>
+                <li>웹 그래픽스 & 애니메이션 정복</li>
+              </ul>
+            </div>
+
+            <!-- Tab 3: Values -->
+            <div id="values-tab" class="tab-panel">
+              <h3>디테일의 차이가 큰 가치를 만듭니다.</h3>
+              <p>
+                1픽셀의 정렬 상태, 0.1초의 애니메이션 지연 타이밍, 직관적인 요소 배치 등 아주 사소한 디테일들이 모여 
+                궁극적으로 서비스의 품질과 가치를 끌어올린다고 확신합니다. 사용자 편의성에 무한한 집착을 가지고 작업에 임합니다.
+              </p>
+              <ul class="tab-list-items">
+                <li>사용자 관점의 우선적 고려</li>
+                <li>일관성 있는 디자인 패턴</li>
+                <li>정교한 애니메이션 흐름</li>
+                <li>열린 소통과 피드백 반영</li>
+              </ul>
+            </div>
+          </div>
+          
+          <div style="margin-top: 2rem;">
+            <a href="#skills" class="btn-outline" style="padding: 0.75rem 1.8rem; font-size: 0.9rem;">기술 스택 둘러보기</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- --- SKILLS SECTION --- -->
+    <section id="skills">
+      <h2 class="section-title">My Skills</h2>
+      <div class="skills-grid">
+        <!-- Skill 1: HTML -->
+        <div class="glass-card skill-card" data-percentage="90">
+          <div class="skill-header">
+            <span class="skill-icon">🧡</span>
+            <span class="skill-percentage">90%</span>
+          </div>
+          <h3>HTML5</h3>
+          <p>시맨틱 마크업을 준수하며 웹 접근성과 검색엔진 최적화(SEO) 구조를 안정적으로 설계합니다.</p>
+          <div class="progress-bar-container">
+            <div class="progress-fill" id="fill-html"></div>
+          </div>
+        </div>
+
+        <!-- Skill 2: CSS -->
+        <div class="glass-card skill-card" data-percentage="85">
+          <div class="skill-header">
+            <span class="skill-icon">💙</span>
+            <span class="skill-percentage">85%</span>
+          </div>
+          <h3>CSS3 & CSS Grid</h3>
+          <p>Flexbox, Grid 레이아웃을 다루고, CSS 변수 및 사용자 애니메이션으로 완성도 높은 화면을 그립니다.</p>
+          <div class="progress-bar-container">
+            <div class="progress-fill" id="fill-css"></div>
+          </div>
+        </div>
+
+        <!-- Skill 3: JS -->
+        <div class="glass-card skill-card" data-percentage="75">
+          <div class="skill-header">
+            <span class="skill-icon">💛</span>
+            <span class="skill-percentage">75%</span>
+          </div>
+          <h3>JavaScript</h3>
+          <p>DOM 조작, 비동기 통신, 이벤트 핸들링 및 데이터 관리를 바닐라 자바스크립트로 구현합니다.</p>
+          <div class="progress-bar-container">
+            <div class="progress-fill" id="fill-js"></div>
+          </div>
+        </div>
+
+        <!-- Skill 4: UI/UX -->
+        <div class="glass-card skill-card" data-percentage="80">
+          <div class="skill-header">
+            <span class="skill-icon">🎨</span>
+            <span class="skill-percentage">80%</span>
+          </div>
+          <h3>UI/UX Design</h3>
+          <p>글라스모피즘, 다크모드, 감각적인 배색 등 트렌디한 디자인 기법을 이해하고 시각화합니다.</p>
+          <div class="progress-bar-container">
+            <div class="progress-fill" id="fill-uiux"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- --- PROJECTS SECTION --- -->
+    <section id="projects">
+      <h2 class="section-title">Featured Projects</h2>
+      
+      <!-- Filter Nav -->
+      <div class="projects-filter-nav">
+        <button class="filter-btn active" onclick="filterProjects('all')">All</button>
+        <button class="filter-btn" onclick="filterProjects('utility')">Utility</button>
+        <button class="filter-btn" onclick="filterProjects('creative')">Creative</button>
+      </div>
+
+      <div class="projects-grid">
+        <!-- Project 1 -->
+        <div class="glass-card project-card" data-category="creative">
+          <div>
+            <div class="project-img-placeholder">⏱️</div>
+            <h3>웰컴 대시보드 비교</h3>
+            <p>다크/라이트 테마 전환 기능, 실시간 디지털 시계, 투두 리스트 및 랜덤 컬러 그라디언트 생성기를 포함하는 미니 대시보드 웹 애플리케이션입니다.</p>
+            <div class="project-tags">
+              <span class="project-tag">HTML5</span>
+              <span class="project-tag">CSS Grid</span>
+              <span class="project-tag">JavaScript</span>
+            </div>
+          </div>
+          <div class="project-links">
+            <a href="비교.html" class="project-link" target="_blank">
+              데모 실행 
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Project 2 -->
+        <div class="glass-card project-card" data-category="utility">
+          <div>
+            <div class="project-img-placeholder">🪐</div>
+            <h3>글라스모피즘 인트로</h3>
+            <p>AI 웹 개발의 비전을 담아낸 미려하고 단순한 포털 진입 랜딩 페이지입니다. 투명하고 흐릿한 레이어 위에 핵심 슬로건이 떠 있는 감각적 디자인입니다.</p>
+            <div class="project-tags">
+              <span class="project-tag">HTML5</span>
+              <span class="project-tag">Glassmorphism</span>
+              <span class="project-tag">Minimal CSS</span>
+            </div>
+          </div>
+          <div class="project-links">
+            <a href="index.html" class="project-link" target="_blank">
+              데모 실행
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Project 3 -->
+        <div class="glass-card project-card" data-category="utility">
+          <div>
+            <div class="project-img-placeholder">🛠️</div>
+            <h3>인터랙티브 워크스페이스 툴킷</h3>
+            <p>개발 효율성을 극대화하기 위해 제작된 생산성 보조 도구 모음입니다. 포커스 유지를 돕는 뽀모도로 타이머와 웹 임시 저장 노트를 내장하고 있습니다.</p>
+            <div class="project-tags">
+              <span class="project-tag">SVG Progress</span>
+              <span class="project-tag">Web Storage</span>
+              <span class="project-tag">Interactive UI</span>
+            </div>
+          </div>
+          <div class="project-links">
+            <a href="#tools" class="project-link">
+              도구 사용하기
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- --- WORKSPACE TOOLS SECTION --- -->
+    <section id="tools">
+      <h2 class="section-title">Workspace Tools</h2>
+      <div class="tools-grid">
+        <!-- Pomodoro Timer -->
+        <div class="glass-card" id="pomodoro-timer-card">
+          <h3 style="margin-bottom: 0.5rem; font-size: 1.4rem;">🍅 뽀모도로 타이머</h3>
+          <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 2rem;">25분 몰입과 5분 휴식 주기를 지키며 집중력을 제어해 보세요.</p>
+          
+          <div class="timer-content">
+            <div class="timer-ring-wrapper">
+              <svg class="timer-svg">
+                <defs>
+                  <linearGradient id="timer-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="var(--accent-primary)" />
+                    <stop offset="100%" stop-color="var(--accent-secondary)" />
+                  </linearGradient>
+                </defs>
+                <circle class="timer-bg-circle" cx="80" cy="80" r="70"></circle>
+                <circle class="timer-progress-circle" id="timer-progress" cx="80" cy="80" r="70"></circle>
+              </svg>
+              <div class="timer-text" id="timer-display">25:00</div>
+            </div>
+
+            <div class="timer-controls">
+              <button class="timer-btn timer-btn-primary" id="timer-start-btn">Start</button>
+              <button class="timer-btn timer-btn-secondary" id="timer-reset-btn">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notepad (Auto Saves) -->
+        <div class="glass-card" id="quick-notepad-card">
+          <div class="notepad-container">
+            <div class="notepad-header">
+              <h3 style="font-size: 1.4rem;">✍️ 아이디어 노트</h3>
+              <span class="notepad-status" id="notepad-status">자동 저장 완료</span>
+            </div>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">생각나는 아이디어나 할 일을 적어보세요. 새로고침해도 데이터가 보존됩니다.</p>
+            <textarea class="notepad-textarea" id="notepad-text" placeholder="여기에 자유롭게 메모해 보세요..."></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- --- CONTACT ME SECTION --- -->
+    <section id="contact">
+      <div class="contact-wrapper glass-card">
+        <h2 class="section-title" style="margin-bottom: 1.5rem;">Contact Me</h2>
+        <p style="color: var(--text-muted); margin-bottom: 2.5rem;">프로젝트 협업, 의견 교환, 혹은 사소한 대화 모두 환영합니다. 아래 폼을 작성해 이메일을 남겨주시면 빠르게 연락 드리겠습니다.</p>
+        
+        <form class="contact-form" id="contact-form" onsubmit="handleContactSubmit(event)">
+          <div class="form-group">
+            <input type="text" id="contact-name" class="form-input" placeholder=" " required>
+            <label for="contact-name" class="form-label">이름</label>
+          </div>
+
+          <div class="form-group">
+            <input type="email" id="contact-email" class="form-input" placeholder=" " required>
+            <label for="contact-email" class="form-label">이메일 주소</label>
+          </div>
+
+          <div class="form-group">
+            <textarea id="contact-message" class="form-textarea" placeholder=" " required></textarea>
+            <label for="contact-message" class="form-label">메시지 내용</label>
+          </div>
+
+          <div style="text-align: right; margin-top: 1rem;">
+            <button type="submit" class="btn-gradient">
+              전송하기
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Elegant Footer -->
+  <footer>
+    <div class="footer-content">
+      <div class="footer-motto">
+        <p>&copy; 2026 ICT_Code Project. All rights reserved.</p>
+      </div>
+      <div>
+        <a href="#" class="back-to-top" title="위로 이동" aria-label="Scroll back to top">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification System -->
+  <div class="toast" id="submit-toast">
+    <span class="toast-icon">📧</span>
+    <span id="toast-message">메시지가 성공적으로 전달되었습니다!</span>
+  </div>
+
+  <script>
+    // --- ACCENT THEME CONTROLLER ---
+    const themes = {
+      indigo: {
+        primary: '#6366f1',
+        secondary: '#a855f7',
+        glow: 'rgba(99, 102, 241, 0.15)',
+        rgb: '99, 102, 241'
+      },
+      rose: {
+        primary: '#f43f5e',
+        secondary: '#fb923c',
+        glow: 'rgba(244, 63, 94, 0.15)',
+        rgb: '244, 63, 94'
+      },
+      emerald: {
+        primary: '#10b981',
+        secondary: '#06b6d4',
+        glow: 'rgba(16, 185, 129, 0.15)',
+        rgb: '16, 185, 129'
+      },
+      amber: {
+        primary: '#f59e0b',
+        secondary: '#eab308',
+        glow: 'rgba(245, 158, 11, 0.15)',
+        rgb: '245, 158, 11'
+      }
+    };
+
+    function setAccentTheme(themeName) {
+      const selected = themes[themeName];
+      if (!selected) return;
+
+      // Update CSS Variables
+      document.documentElement.style.setProperty('--accent-primary', selected.primary);
+      document.documentElement.style.setProperty('--accent-secondary', selected.secondary);
+      document.documentElement.style.setProperty('--accent-glow', selected.glow);
+      document.documentElement.style.setProperty('--accent-rgb', selected.rgb);
+
+      // Manage active state of buttons
+      document.querySelectorAll('.palette-btn').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      const activeBtn = document.querySelector(`.btn-${themeName}`);
+      if (activeBtn) activeBtn.classList.add('active');
+
+      // Save theme preferences to local storage
+      localStorage.setItem('ict_accent_theme', themeName);
+    }
+
+    // Load Saved Accent Theme
+    const savedTheme = localStorage.getItem('ict_accent_theme') || 'indigo';
+    setAccentTheme(savedTheme);
+
+
+    // --- CURSOR LIGHTING GLOW EFFECT ---
+    window.addEventListener('mousemove', (e) => {
+      // Calculate mouse percentage positions relative to window
+      const x = (e.clientX / window.innerWidth) * 100;
+      const y = (e.clientY / window.innerHeight) * 100;
+      
+      // Update variables smoothly
+      document.documentElement.style.setProperty('--mouse-x', `${x}%`);
+      document.documentElement.style.setProperty('--mouse-y', `${y}%`);
+    });
+
+
+    // --- TYPEWRITER EFFECT ---
+    const words = ["HTML5/CSS3를 배우고 있습니다.", "모던 웹 스타일을 디자인합니다.", "AI와 동반 성장을 꿈꿉니다."];
+    let wordIndex = 0;
+    let charIndex = 0;
+    let isDeleting = false;
+    const typewriterEl = document.getElementById('typewriter');
+    let typingSpeed = 100;
+
+    function typeEffect() {
+      const currentWord = words[wordIndex];
+      
+      if (isDeleting) {
+        typewriterEl.textContent = currentWord.substring(0, charIndex - 1);
+        charIndex--;
+        typingSpeed = 50; // Deleting is faster
+      } else {
+        typewriterEl.textContent = currentWord.substring(0, charIndex + 1);
+        charIndex++;
+        typingSpeed = 120; // Normal typing speed
+      }
+
+      if (!isDeleting && charIndex === currentWord.length) {
+        isDeleting = true;
+        typingSpeed = 2000; // Pause at full word
+      } else if (isDeleting && charIndex === 0) {
+        isDeleting = false;
+        wordIndex = (wordIndex + 1) % words.length;
+        typingSpeed = 400; // Brief pause before typing next
+      }
+
+      setTimeout(typeEffect, typingSpeed);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      typeEffect();
+      triggerProgressAnimations(); // Animate skill bars on load
+    });
+
+
+    // --- DETAIL TABS SWITCHER ---
+    function switchTab(event, tabId) {
+      // Hide all panels
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.remove('active');
+      });
+      // Deactivate all triggers
+      document.querySelectorAll('.tab-trigger').forEach(trigger => {
+        trigger.classList.remove('active');
+      });
+      // Show selected panel and set trigger active
+      document.getElementById(tabId).classList.add('active');
+      event.currentTarget.classList.add('active');
+    }
+
+
+    // --- SKILLS PROGRESS LOADING ---
+    function triggerProgressAnimations() {
+      document.querySelectorAll('.skill-card').forEach(card => {
+        const percentage = card.getAttribute('data-percentage');
+        const fillBar = card.querySelector('.progress-fill');
+        if (fillBar) {
+          fillBar.style.width = `${percentage}%`;
+        }
+      });
+    }
+
+
+    // --- PROJECTS FILTER GALLERY ---
+    function filterProjects(category) {
+      // Toggle Filter Nav Active State
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      event.currentTarget.classList.add('active');
+
+      // Filter Cards
+      document.querySelectorAll('.project-card').forEach(card => {
+        const itemCategory = card.getAttribute('data-category');
+        if (category === 'all' || itemCategory === category) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+    }
+
+
+    // --- PRODUCTION TOOLS: POMODORO TIMER ---
+    const timerProgressCircle = document.getElementById('timer-progress');
+    const timerDisplay = document.getElementById('timer-display');
+    const timerStartBtn = document.getElementById('timer-start-btn');
+    const timerResetBtn = document.getElementById('timer-reset-btn');
+
+    let totalDuration = 25 * 60; // 25 minutes
+    let timeRemaining = totalDuration;
+    let timerInterval = null;
+    let isTimerRunning = false;
+
+    // The circle perimeter is 2 * Math.PI * r = 2 * 3.1416 * 70 = 439.82 (~440)
+    const circleCircumference = 440;
+
+    function updateProgressRing() {
+      const percentageCompleted = (totalDuration - timeRemaining) / totalDuration;
+      const strokeOffset = circleCircumference - (percentageCompleted * circleCircumference);
+      timerProgressCircle.style.strokeDashoffset = strokeOffset;
+    }
+
+    function formatTime(seconds) {
+      const mins = Math.floor(seconds / 60);
+      const secs = seconds % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function startTimer() {
+      if (isTimerRunning) {
+        // Pause the timer
+        clearInterval(timerInterval);
+        isTimerRunning = false;
+        timerStartBtn.textContent = 'Resume';
+      } else {
+        // Start the timer
+        isTimerRunning = true;
+        timerStartBtn.textContent = 'Pause';
+        
+        timerInterval = setInterval(() => {
+          timeRemaining--;
+          timerDisplay.textContent = formatTime(timeRemaining);
+          updateProgressRing();
+
+          if (timeRemaining <= 0) {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            timerStartBtn.textContent = 'Start';
+            timeRemaining = totalDuration;
+            showToast('⏳ 집중 시간이 완료되었습니다! 휴식을 취해 주세요.');
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      isTimerRunning = false;
+      timeRemaining = totalDuration;
+      timerDisplay.textContent = formatTime(timeRemaining);
+      timerProgressCircle.style.strokeDashoffset = circleCircumference;
+      timerStartBtn.textContent = 'Start';
+    }
+
+    timerStartBtn.addEventListener('click', startTimer);
+    timerResetBtn.addEventListener('click', resetTimer);
+    resetTimer(); // Initialize ring correctly
+
+
+    // --- PRODUCTION TOOLS: AUTO-SAVING NOTEPAD ---
+    const notepadText = document.getElementById('notepad-text');
+    const notepadStatus = document.getElementById('notepad-status');
+    let saveTimeout = null;
+
+    // Load existing notes
+    notepadText.value = localStorage.getItem('ict_workspace_notes') || '';
+
+    notepadText.addEventListener('input', () => {
+      notepadStatus.textContent = '저장 중...';
+      
+      // Debounce saving
+      clearTimeout(saveTimeout);
+      saveTimeout = setTimeout(() => {
+        localStorage.setItem('ict_workspace_notes', notepadText.value);
+        notepadStatus.textContent = '자동 저장 완료';
+      }, 800);
+    });
+
+
+    // --- CONTACT FORM SUBMIT & TOASTS ---
+    function showToast(message) {
+      const toast = document.getElementById('submit-toast');
+      const toastMsg = document.getElementById('toast-message');
+      
+      toastMsg.textContent = message;
+      toast.classList.add('show');
+      
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 4000);
+    }
+
+    function handleContactSubmit(event) {
+      event.preventDefault();
+      
+      const name = document.getElementById('contact-name').value;
+      const email = document.getElementById('contact-email').value;
+      const message = document.getElementById('contact-message').value;
+
+      if(name && email && message) {
+        showToast(`💌 ${name}님의 소중한 메시지가 잘 접수되었습니다. 감사합니다!`);
+        document.getElementById('contact-form').reset();
+      }
+    }
+
+    // --- NAVIGATION LINK ACTIVE STATE HIGHLIGHT ---
+    const sections = document.querySelectorAll('section');
+    const navLinks = document.querySelectorAll('.nav-links a');
+
+    window.addEventListener('scroll', () => {
+      let current = '';
+      
+      sections.forEach(section => {
+        const sectionTop = section.offsetTop;
+        const sectionHeight = section.clientHeight;
+        // Check if page scrolled beyond top minus offset
+        if (pageYOffset >= (sectionTop - 150)) {
+          current = section.getAttribute('id');
+        }
+      });
+
+      navLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === `#${current}`) {
+          link.classList.add('active');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
