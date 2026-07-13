@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="grad" cx="50%" cy="40%" r="50%">
+      <stop offset="0%" stop-color="#fef08a" />
+      <stop offset="50%" stop-color="#eab308" />
+      <stop offset="100%" stop-color="#854d0e" />
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="100" fill="#090a0f"/>
+  <g transform="translate(56, 56) scale(2)">
+    <!-- Slime Body -->
+    <path d="M100 45 C 35 45, 25 150, 100 162 C 175 150, 165 45, 100 45 Z" fill="url(#grad)" stroke="rgba(255,255,255,0.3)" stroke-width="2.5" />
+    <!-- Crown -->
+    <path d="M80 40 L 90 25 L 100 35 L 110 25 L 120 40 Z" fill="#f59e0b" stroke="#d97706" stroke-width="1.5" stroke-linejoin="round" />
+    <circle cx="90" cy="23" r="2.5" fill="#ef4444" />
+    <circle cx="100" cy="33" r="2.5" fill="#3b82f6" />
+    <circle cx="110" cy="23" r="2.5" fill="#ef4444" />
+    <!-- Eyes -->
+    <circle cx="78" cy="103" r="8" fill="#1e293b" />
+    <circle cx="76" cy="100" r="3" fill="#ffffff" />
+    <circle cx="122" cy="103" r="8" fill="#1e293b" />
+    <circle cx="120" cy="100" r="3" fill="#ffffff" />
+    <!-- Smile -->
+    <path d="M94 120 Q 100 128, 108 119" stroke="#1e293b" stroke-width="3" fill="none" stroke-linecap="round" />
+  </g>
+</svg>

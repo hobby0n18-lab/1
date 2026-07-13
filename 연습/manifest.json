@@ -1,0 +1,18 @@
+{
+  "name": "만보기 다마고치 (Pedometer Tamagotchi)",
+  "short_name": "만보기다마고치",
+  "description": "걸음 수로 캐릭터를 키우는 힐링 만보기 다마고치 게임",
+  "start_url": "pedometer_tamagotchi.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090a0f",
+  "theme_color": "#0ea5e9",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
